@@ -9,14 +9,17 @@
 set -euo pipefail
 cluster="$1" user="$2" out="$3"
 
-for i in $(seq 1 40); do
-  if omnictl get clusterstatus "$cluster" -o yaml 2>/dev/null | grep -q 'kubernetesAPIReady: true' &&
-     omnictl kubeconfig "$out" --cluster "$cluster" --service-account --user "$user" --force 2>/dev/null; then
+# TEMP: 2 min timeout for debugging (was 40 attempts / ~20 min)
+for i in $(seq 1 4); do
+  # stderr stays visible so auth/permission errors show up in the log.
+  if omnictl get clusterstatus "$cluster" -o yaml | grep -q 'kubernetesAPIReady: true' &&
+     omnictl kubeconfig "$out" --cluster "$cluster" --service-account --user "$user" --force; then
     chmod 600 "$out"
     exit 0
   fi
-  echo "waiting for Omni cluster ${cluster} (attempt ${i}/40)..." >&2
+  echo "waiting for Omni cluster ${cluster} (attempt ${i}/4)..." >&2
   sleep 30
 done
+omnictl get clusterstatus "$cluster" -o yaml >&2 || true
 echo "timed out waiting for kubeconfig of ${cluster}" >&2
 exit 1
