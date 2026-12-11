@@ -14,6 +14,8 @@ resource "helm_release" "cert_manager" {
   version          = var.chart_version
   namespace        = "cert-manager"
   create_namespace = true
+  # Adopt a release left behind by a failed install ("cannot re-use a name").
+  upgrade_install = true
 
   wait    = true
   timeout = 300
