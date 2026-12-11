@@ -119,7 +119,9 @@ resource "terraform_data" "omni_cluster" {
 }
 
 resource "terraform_data" "omni_kubeconfig" {
-  triggers_replace = [var.cluster_name, var.omni_service_account_user]
+  # timestamp(): re-fetch every run. State is remote and the file is local, so
+  # without it a fresh runner plans with the file missing and the data read fails.
+  triggers_replace = [var.cluster_name, var.omni_service_account_user, timestamp()]
 
   provisioner "local-exec" {
     command = "${path.module}/scripts/omni-kubeconfig.sh ${var.cluster_name} ${var.omni_service_account_user} ${var.kubeconfig_path}"
