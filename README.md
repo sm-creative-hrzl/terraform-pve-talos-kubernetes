@@ -11,7 +11,7 @@ Production-quality Infrastructure-as-Code that provisions and manages a
 1. Creates VMs that boot from the Omni-generated Talos ISO (ISO uploaded to Proxmox manually).
 2. Renders an Omni cluster template (`cluster-template.yaml`) and syncs it with `omnictl` — Omni (Sidero SaaS) owns the Talos/Kubernetes lifecycle.
 3. Fetches a service-account kubeconfig from Omni.
-4. Installs Cilium, MetalLB, Traefik and cert-manager.
+4. Installs Cilium, MetalLB, Traefik, cert-manager and Sealed Secrets.
 
 Scaling is a one-line change (`worker_count`), and the whole cluster can be
 destroyed and recreated from scratch. Everything is GitOps-friendly and runnable

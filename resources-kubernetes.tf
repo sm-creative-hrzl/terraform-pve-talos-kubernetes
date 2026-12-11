@@ -2,7 +2,7 @@
 # In-cluster base deployments (see management/)
 #
 # Cilium (CNI) first, then MetalLB, then Traefik (needs a MetalLB pool) and
-# cert-manager and Argo CD. Everything else belongs in the k8s-management repo.
+# cert-manager, Sealed Secrets and Argo CD. Everything else belongs in the k8s-management repo.
 ###############################################################################
 
 module "cilium" {
@@ -42,6 +42,15 @@ module "cert_manager" {
   count  = var.enable_cert_manager ? 1 : 0
 
   chart_version = var.cert_manager_version
+
+  depends_on = [module.cilium]
+}
+
+module "sealed_secrets" {
+  source = "./management/sealed-secrets"
+  count  = var.enable_sealed_secrets ? 1 : 0
+
+  chart_version = var.sealed_secrets_version
 
   depends_on = [module.cilium]
 }

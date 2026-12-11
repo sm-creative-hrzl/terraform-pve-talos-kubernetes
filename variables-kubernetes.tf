@@ -28,6 +28,12 @@ variable "enable_cert_manager" {
   default     = true
 }
 
+variable "enable_sealed_secrets" {
+  description = "Install Sealed Secrets."
+  type        = bool
+  default     = true
+}
+
 variable "enable_argocd" {
   description = "Install Argo CD."
   type        = bool
@@ -58,6 +64,12 @@ variable "cert_manager_version" {
   description = "cert-manager Helm chart version."
   type        = string
   default     = "v1.21.3"
+}
+
+variable "sealed_secrets_version" {
+  description = "Sealed Secrets Helm chart version (sealed-secrets)."
+  type        = string
+  default     = "2.22.0"
 }
 
 variable "argocd_version" {

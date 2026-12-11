@@ -15,6 +15,7 @@ Last reviewed: 2026-12-11
 | MetalLB (chart) | 0.16.2 | 0.16.2 | 0.16.2 | `variables-kubernetes.tf`, `management/metallb/values.yaml` |
 | Traefik (chart) | 43.2.0 | 43.2.0 | 43.2.0 | `variables-kubernetes.tf`, `management/traefik/values.yaml` |
 | cert-manager (chart) | v1.21.3 | v1.21.3 | v1.21.3 | `variables-kubernetes.tf`, `management/cert-manager/values.yaml` |
+| Sealed Secrets (chart) | 2.22.0 | 2.22.0 | 2.22.0 | `variables-kubernetes.tf`, `management/sealed-secrets/values.yaml` |
 | Argo CD (chart) | 10.20.9 | 10.20.9 | 10.20.9 | `variables-kubernetes.tf`, `management/argocd/values.yaml` |
 | terraform-provider-talos | ~> 0.12 | ~> 0.12 | 0.12.0 | `providers.tf`, `modules/talos-cluster/main.tf` |
 | pve-vm module | v1.0.0 | v1.0.0 | v2.1.1 | `resources-pve-vm.tf` (`ref=`) |

@@ -59,4 +59,5 @@ metallb_pool_end   = "10.10.20.220"
 # enable_metallb      = true
 # enable_traefik      = true
 # enable_cert_manager = true
+# enable_sealed_secrets = true
 # traefik_version     = "43.2.0"
