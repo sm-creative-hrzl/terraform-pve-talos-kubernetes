@@ -17,7 +17,7 @@ Last reviewed: 2026-12-11
 | cert-manager (chart) | v1.21.3 | v1.21.3 | v1.21.3 | `variables-kubernetes.tf`, `management/cert-manager/values.yaml` |
 | Argo CD (chart) | 10.20.9 | 10.20.9 | 10.20.9 | `variables-kubernetes.tf`, `management/argocd/values.yaml` |
 | terraform-provider-talos | ~> 0.12 | ~> 0.12 | 0.12.0 | `providers.tf`, `modules/talos-cluster/main.tf` |
-| pve-vm module | v1.0.0 | v1.0.0 | v2.1.0 | `resources-pve-vm.tf` (`ref=`) |
+| pve-vm module | v1.0.0 | v1.0.0 | v2.1.1 | `resources-pve-vm.tf` (`ref=`) |
 
 ## Compatibility constraints
 
@@ -29,7 +29,7 @@ Last reviewed: 2026-12-11
 
 ## Image (ISO)
 
-- `pve-vm-module` v2.1.0 gets `iso_file_name` from `resources-pve-vm.tf` and looks for `<iso_datastore_id>:iso/talos-<talos_version>-nocloud-amd64.iso` (e.g. `talos-v1.14.7-nocloud-amd64.iso`). The ISO on Proxmox must have exactly that name.
+- `pve-vm-module` v2.1.1 gets `iso_file_name` from `resources-pve-vm.tf` and looks for `<iso_datastore_id>:iso/talos-<talos_version>-nocloud-amd64.iso` (e.g. `talos-v1.14.7-nocloud-amd64.iso`). The ISO on Proxmox must have exactly that name.
 
 ## Notes per upgrade
 

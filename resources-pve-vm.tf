@@ -7,7 +7,7 @@
 ###############################################################################
 
 module "control_plane" {
-  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v2.1.0"
+  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v2.1.1"
   for_each = local.control_plane_nodes
 
   pve_node      = var.pve_node
@@ -39,7 +39,7 @@ module "control_plane" {
 }
 
 module "worker" {
-  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v2.1.0"
+  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v2.1.1"
   for_each = local.worker_nodes
 
   pve_node      = var.pve_node
