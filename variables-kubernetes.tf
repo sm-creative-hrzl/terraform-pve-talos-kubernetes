@@ -86,6 +86,12 @@ variable "metallb_pool_start" {
   default     = "10.10.20.200"
 }
 
+variable "ingress_domain" {
+  description = "Base domain for the Traefik-routed UIs (argocd.<domain>, hubble.<domain>, traefik.<domain>). Null = <metallb_pool_start>.nip.io, which resolves without DNS."
+  type        = string
+  default     = null
+}
+
 variable "metallb_pool_end" {
   description = "Last address of the MetalLB LoadBalancer pool."
   type        = string

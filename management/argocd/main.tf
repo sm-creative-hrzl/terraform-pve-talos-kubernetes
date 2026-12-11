@@ -6,6 +6,7 @@ terraform {
 }
 
 variable "chart_version" { type = string }
+variable "domain" { type = string }
 
 resource "helm_release" "argocd" {
   name             = "argocd"
@@ -20,5 +21,20 @@ resource "helm_release" "argocd" {
   wait    = true
   timeout = 600
 
-  values = [file("${path.module}/values.yaml")]
+  values = [
+    file("${path.module}/values.yaml"),
+    yamlencode({
+      global = { domain = "argocd.${var.domain}" }
+      server = {
+        ingress = {
+          enabled          = true
+          ingressClassName = "traefik"
+          annotations = {
+            "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
+            "traefik.ingress.kubernetes.io/router.tls"         = "true"
+          }
+        }
+      }
+    }),
+  ]
 }

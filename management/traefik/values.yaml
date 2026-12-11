@@ -46,7 +46,7 @@ topologySpreadConstraints:
       matchLabels:
         app.kubernetes.io/name: traefik
 
-# Enable the dashboard (ClusterIP only; expose it yourself via an IngressRoute).
+# Dashboard IngressRoute; host/entrypoint are set in main.tf. No auth: LAN only.
 ingressRoute:
   dashboard:
     enabled: true

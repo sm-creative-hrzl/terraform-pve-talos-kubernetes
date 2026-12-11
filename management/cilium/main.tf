@@ -8,6 +8,7 @@ terraform {
 variable "chart_version" { type = string }
 variable "cluster_vip" { type = string }
 variable "pod_subnet" { type = string }
+variable "domain" { type = string }
 
 resource "helm_release" "cilium" {
   name       = "cilium"
@@ -24,6 +25,7 @@ resource "helm_release" "cilium" {
     templatefile("${path.module}/values.yaml.tftpl", {
       k8s_service_host = var.cluster_vip
       pod_cidr         = var.pod_subnet
+      domain           = var.domain
     })
   ]
 }

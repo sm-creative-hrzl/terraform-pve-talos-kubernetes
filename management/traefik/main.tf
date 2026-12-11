@@ -6,6 +6,8 @@ terraform {
 }
 
 variable "chart_version" { type = string }
+variable "domain" { type = string }
+variable "lb_ip" { type = string }
 
 resource "helm_release" "traefik" {
   name             = "traefik"
@@ -18,5 +20,17 @@ resource "helm_release" "traefik" {
   wait    = true
   timeout = 300
 
-  values = [file("${path.module}/values.yaml")]
+  values = [
+    file("${path.module}/values.yaml"),
+    yamlencode({
+      service = { annotations = { "metallb.io/loadBalancerIPs" = var.lb_ip } }
+      ingressRoute = {
+        dashboard = {
+          matchRule   = "Host(`traefik.${var.domain}`)"
+          entryPoints = ["websecure"]
+          tls         = {}
+        }
+      }
+    }),
+  ]
 }

@@ -12,6 +12,7 @@ module "cilium" {
   chart_version = var.cilium_version
   cluster_vip   = var.cluster_endpoint
   pod_subnet    = var.cluster_network_cidr
+  domain        = local.ingress_domain
 
   # The Omni cluster (and its kubeconfig) must exist before add-ons install.
   depends_on = [data.local_sensitive_file.kubeconfig]
@@ -33,6 +34,8 @@ module "traefik" {
   count  = var.enable_traefik ? 1 : 0
 
   chart_version = var.traefik_version
+  domain        = local.ingress_domain
+  lb_ip         = local.traefik_ip
 
   depends_on = [module.cilium, module.metallb]
 }
@@ -60,6 +63,7 @@ module "argocd" {
   count  = var.enable_argocd ? 1 : 0
 
   chart_version = var.argocd_version
+  domain        = local.ingress_domain
 
   depends_on = [module.cilium]
 }
