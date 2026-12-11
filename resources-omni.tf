@@ -138,7 +138,9 @@ locals {
   kubeconfig = yamldecode(data.local_sensitive_file.kubeconfig.content)
   kube = {
     host  = local.kubeconfig.clusters[0].cluster.server
-    ca    = base64decode(local.kubeconfig.clusters[0].cluster["certificate-authority-data"])
+    # Omni's proxy usually serves a publicly trusted cert, so the kubeconfig
+    # has no CA data; null makes the providers fall back to system roots.
+    ca    = try(base64decode(local.kubeconfig.clusters[0].cluster["certificate-authority-data"]), null)
     token = local.kubeconfig.users[0].user.token
   }
 }
