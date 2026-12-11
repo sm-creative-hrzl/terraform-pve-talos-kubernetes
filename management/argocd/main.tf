@@ -25,6 +25,23 @@ resource "helm_release" "argocd" {
     file("${path.module}/values.yaml"),
     yamlencode({
       global = { domain = "argocd.${var.domain}" }
+      # Root app: syncs k8s-management/argocd/ (AppProject + ApplicationSet), which then
+      # generates one Application per apps/*/values.yaml. Public repo, so no credentials.
+      extraObjects = [{
+        apiVersion = "argoproj.io/v1alpha1"
+        kind       = "Application"
+        metadata   = { name = "k8s-management", namespace = "argocd" }
+        spec = {
+          project = "default"
+          source = {
+            repoURL        = "https://github.com/sm-creative-hrzl/k8s-management.git"
+            targetRevision = "main"
+            path           = "argocd"
+          }
+          destination = { server = "https://kubernetes.default.svc", namespace = "argocd" }
+          syncPolicy  = { automated = { prune = true, selfHeal = true } }
+        }
+      }]
       server = {
         ingress = {
           enabled          = true
