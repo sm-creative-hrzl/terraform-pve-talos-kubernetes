@@ -30,6 +30,9 @@ env:
     # MinIO backend credentials
     AWS_ACCESS_KEY_ID: ${{ secrets.MINIO_ACCESS_KEY }}
     AWS_SECRET_ACCESS_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+    # Omni (omnictl reads these from the environment)
+    OMNI_ENDPOINT: ${{ vars.OMNI_ENDPOINT }}
+    OMNI_SERVICE_ACCOUNT_KEY: ${{ secrets.OMNI_SERVICE_ACCOUNT_KEY }}
 
 jobs:
     plan:
@@ -117,6 +120,21 @@ jobs:
 
             - name: Terraform init
               run: terraform init -input=false
+
+            - name: Install omnictl
+              run: |
+                  mkdir -p "${HOME}/.local/bin"
+                  curl -fsSL -o "${HOME}/.local/bin/omnictl" \
+                    "https://github.com/siderolabs/omni/releases/latest/download/omnictl-linux-amd64"
+                  chmod +x "${HOME}/.local/bin/omnictl"
+                  echo "${HOME}/.local/bin" >> "$GITHUB_PATH"
+
+            - name: Check Omni credentials
+              run: |
+                  if [[ -z "${OMNI_ENDPOINT}" || -z "${OMNI_SERVICE_ACCOUNT_KEY}" ]]; then
+                    echo "Missing Omni credentials. Configure OMNI_ENDPOINT (variable) and OMNI_SERVICE_ACCOUNT_KEY (secret) at organisation level." >&2
+                    exit 1
+                  fi
 
             - name: Download plan artifact
               uses: actions/download-artifact@v7
