@@ -18,13 +18,13 @@ output "cluster_endpoint" {
 }
 
 output "kubeconfig_path" {
-  description = "Local path to the generated kubeconfig."
-  value       = local_sensitive_file.kubeconfig.filename
+  description = "Local path to the Omni kubeconfig."
+  value       = var.kubeconfig_path
 }
 
-output "talosconfig_path" {
-  description = "Local path to the generated talosconfig."
-  value       = local_sensitive_file.talosconfig.filename
+output "omni_cluster_template_path" {
+  description = "Rendered Omni cluster template."
+  value       = local_file.omni_cluster_template.filename
 }
 
 output "node_inventory" {
@@ -32,14 +32,7 @@ output "node_inventory" {
   value       = { for k, n in local.all_nodes : n.name => n.ip_address }
 }
 
-output "kubeconfig" {
-  description = "Raw kubeconfig contents."
-  value       = module.talos_cluster.kubeconfig_raw
-  sensitive   = true
-}
-
-output "talosconfig" {
-  description = "Raw talosconfig contents."
-  value       = module.talos_cluster.talosconfig
-  sensitive   = true
+output "machine_uuids" {
+  description = "Node name => SMBIOS UUID / Omni machine ID."
+  value       = { for k, n in local.all_nodes : n.name => local.machine_uuids[k] }
 }

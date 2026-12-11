@@ -1,5 +1,5 @@
 ###############################################################################
-# Kubernetes add-on variables (Cilium, MetalLB, Traefik, cert-manager)
+# Kubernetes add-on variables (Cilium, MetalLB, Traefik, cert-manager, Argo CD)
 ###############################################################################
 
 # --- Toggles ----------------------------------------------------------------
@@ -28,6 +28,12 @@ variable "enable_cert_manager" {
   default     = true
 }
 
+variable "enable_argocd" {
+  description = "Install Argo CD."
+  type        = bool
+  default     = true
+}
+
 # --- Chart versions ---------------------------------------------------------
 
 variable "cilium_version" {
@@ -52,6 +58,12 @@ variable "cert_manager_version" {
   description = "cert-manager Helm chart version."
   type        = string
   default     = "v1.21.3"
+}
+
+variable "argocd_version" {
+  description = "Argo CD Helm chart version (argo-cd)."
+  type        = string
+  default     = "10.20.9"
 }
 
 # --- MetalLB address pool ----------------------------------------------------

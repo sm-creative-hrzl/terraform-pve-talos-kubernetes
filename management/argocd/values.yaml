@@ -1,0 +1,7 @@
+# Argo CD Helm values.
+# TLS is terminated at Traefik, so the server speaks plain HTTP.
+# Expose it with an Ingress/IngressRoute (ClusterIP only by default), or:
+#   kubectl -n argocd port-forward svc/argocd-server 8080:80
+configs:
+  params:
+    server.insecure: true

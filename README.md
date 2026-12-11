@@ -1,14 +1,17 @@
 # terraform-pve-talos-kubernetes
 
+> **Omni migration in progress:** the sections below still describe the old
+> direct-Talos flow (`talos-cluster` module, talosconfig, `install_disk` bring-up).
+> Requires `omnictl` plus `OMNI_ENDPOINT` and `OMNI_SERVICE_ACCOUNT_KEY` in the environment.
+
 Production-quality Infrastructure-as-Code that provisions and manages a
 **Talos Linux** Kubernetes cluster on **Proxmox VE**, end-to-end, with a single
 `terraform apply`:
 
-1. Creates VMs that boot from the Talos ISO — no pre-built template required.
-2. Generates and applies Talos machine configs (no manual `talosctl`).
-3. Bootstraps etcd / Kubernetes automatically.
-4. Retrieves the kubeconfig + talosconfig.
-5. Installs Cilium, MetalLB, Traefik and cert-manager.
+1. Creates VMs that boot from the Omni-generated Talos ISO (ISO uploaded to Proxmox manually).
+2. Renders an Omni cluster template (`cluster-template.yaml`) and syncs it with `omnictl` — Omni (Sidero SaaS) owns the Talos/Kubernetes lifecycle.
+3. Fetches a service-account kubeconfig from Omni.
+4. Installs Cilium, MetalLB, Traefik and cert-manager.
 
 Scaling is a one-line change (`worker_count`), and the whole cluster can be
 destroyed and recreated from scratch. Everything is GitOps-friendly and runnable
@@ -24,7 +27,7 @@ flowchart TD
         L[locals.tf<br/>derive node IPs via cidrhost]
         M1[module.pve-vm]
         M2[module.talos-cluster]
-        M3[module.kubernetes-addons]
+        M3[management/*]
     end
 
     subgraph PVE["Proxmox VE node"]
@@ -61,7 +64,7 @@ flowchart TD
 | --------------------- | ------------------------------------------------------------------- |
 | `pve-vm`              | Create one VM booting the Talos ISO, set static IP via cloud-init.   |
 | `talos-cluster`       | Secrets → machine configs → apply → bootstrap → kubeconfig + VIP.    |
-| `kubernetes-addons`   | Helm releases for Cilium/MetalLB/Traefik/cert-manager.              |
+| `management/*`        | Helm releases for Cilium/MetalLB/Traefik/cert-manager.              |
 
 Root config is split by technology: `resources-pve-vm.tf`, `resources-talos.tf`,
 `resources-kubernetes.tf`, `resources-network.tf`, `resources-storage.tf`, each
