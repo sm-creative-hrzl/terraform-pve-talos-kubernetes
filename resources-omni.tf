@@ -23,8 +23,9 @@ locals {
       name    = local.machine_uuids[k]
       install = { disk = var.install_disk }
       patches = [{
-        name   = "hostname"
-        inline = { machine = { network = { hostname = n.name } } }
+        name = "hostname"
+        # Talos 1.14: typed doc; `auto: off` because the default doc sets auto=stable.
+        inline = { apiVersion = "v1alpha1", kind = "HostnameConfig", auto = "off", hostname = n.name }
       }]
     }
   ]
@@ -40,43 +41,66 @@ locals {
         name       = var.cluster_name
         kubernetes = { version = var.kubernetes_version }
         talos      = { version = var.talos_version }
-        patches = concat([{
-          name = "cilium"
-          inline = {
-            machine = { certSANs = [var.cluster_endpoint] }
-            cluster = {
-              # Cilium replaces kube-proxy and the CNI.
-              network = {
-                cni            = { name = "none" }
-                podSubnets     = [var.cluster_network_cidr]
-                serviceSubnets = [var.service_network_cidr]
-              }
-              proxy = { disabled = true }
+        # Talos 1.14 typed documents; mixing them with the v1alpha1 equivalents
+        # (.cluster.network / .cluster.proxy / .cluster.apiServer / hostname)
+        # fails validation. Cilium replaces kube-proxy and the CNI.
+        patches = concat([
+          {
+            name   = "cilium-san"
+            inline = { machine = { certSANs = [var.cluster_endpoint] } }
+          },
+          {
+            name = "pod-service-subnets"
+            inline = {
+              apiVersion     = "v1alpha1"
+              kind           = "KubeNetworkConfig"
+              podSubnets     = [var.cluster_network_cidr]
+              serviceSubnets = [var.service_network_cidr]
             }
-          }
-        }], local.omni_extra_patches)
+          },
+          {
+            # Flannel is deployed iff this doc exists; deleting it == cni: none.
+            name   = "no-flannel"
+            inline = { apiVersion = "v1alpha1", kind = "KubeFlannelCNIConfig", "$patch" = "delete" }
+          },
+        ], local.omni_extra_patches)
       },
       {
         kind     = "ControlPlane"
         machines = [for k in keys(local.control_plane_nodes) : local.machine_uuids[k]]
-        patches = [{
-          name = "control-plane"
-          inline = {
-            machine = {
-              network = var.talos_vip_enabled ? {
-                interfaces = [{
-                  deviceSelector = { physical = true }
-                  dhcp           = false
-                  vip            = { ip = var.cluster_endpoint }
-                }]
-              } : {}
-            }
-            cluster = {
-              allowSchedulingOnControlPlanes = var.allow_scheduling_on_control_planes
-              apiServer                      = { certSANs = [var.cluster_endpoint] }
-            }
-          }
-        }]
+        patches = concat(
+          [
+            {
+              name = "control-plane-vip"
+              inline = {
+                machine = {
+                  network = var.talos_vip_enabled ? {
+                    interfaces = [{
+                      deviceSelector = { physical = true }
+                      dhcp           = false
+                      vip            = { ip = var.cluster_endpoint }
+                    }]
+                  } : {}
+                }
+              }
+            },
+            {
+              name   = "no-kube-proxy"
+              inline = { apiVersion = "v1alpha1", kind = "KubeProxyConfig", enabled = false }
+            },
+            {
+              name   = "apiserver-sans"
+              inline = { apiVersion = "v1alpha1", kind = "KubeAPIServerConfig", certExtraSANs = [var.cluster_endpoint] }
+            },
+          ],
+          # ponytail: legacy field; Talos 1.14 moved this to KubeNodeConfig but no
+          # verified syntax for removing the CP taint. Omitted when false (default),
+          # because even `false` counts as "already set" and fails validation.
+          var.allow_scheduling_on_control_planes ? [{
+            name   = "schedule-on-cp"
+            inline = { cluster = { allowSchedulingOnControlPlanes = true } }
+          }] : [],
+        )
       },
       {
         kind     = "Workers"
@@ -139,7 +163,7 @@ data "local_sensitive_file" "kubeconfig" {
 locals {
   kubeconfig = yamldecode(data.local_sensitive_file.kubeconfig.content)
   kube = {
-    host  = local.kubeconfig.clusters[0].cluster.server
+    host = local.kubeconfig.clusters[0].cluster.server
     # Omni's proxy usually serves a publicly trusted cert, so the kubeconfig
     # has no CA data; null makes the providers fall back to system roots.
     ca    = try(base64decode(local.kubeconfig.clusters[0].cluster["certificate-authority-data"]), null)
