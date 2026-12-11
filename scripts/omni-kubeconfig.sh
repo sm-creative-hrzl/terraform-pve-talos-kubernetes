@@ -2,16 +2,16 @@
 ###############################################################################
 # omni-kubeconfig.sh <cluster> <user> <out-path>
 #
-# Fetches a service-account kubeconfig from Omni, retrying until the cluster's
-# control plane is reachable through Omni's Kubernetes proxy (up to ~20 min).
-# The cluster won't be "Ready" yet (no CNI until Cilium is installed) — only
-# the API has to answer. Needs OMNI_ENDPOINT + OMNI_SERVICE_ACCOUNT_KEY.
+# Waits (up to ~20 min) until Omni reports the cluster's Kubernetes API as
+# ready, then fetches a service-account kubeconfig. The cluster won't be fully
+# "Ready" yet (no CNI until Cilium is installed) — only the API has to answer. Needs OMNI_ENDPOINT + OMNI_SERVICE_ACCOUNT_KEY.
 ###############################################################################
 set -euo pipefail
 cluster="$1" user="$2" out="$3"
 
 for i in $(seq 1 40); do
-  if omnictl kubeconfig "$out" --cluster "$cluster" --service-account --user "$user" --force 2>/dev/null; then
+  if omnictl get clusterstatus "$cluster" -o yaml 2>/dev/null | grep -q 'kubernetesAPIReady: true' &&
+     omnictl kubeconfig "$out" --cluster "$cluster" --service-account --user "$user" --force 2>/dev/null; then
     chmod 600 "$out"
     exit 0
   fi
