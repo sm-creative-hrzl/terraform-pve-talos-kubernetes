@@ -12,7 +12,7 @@
 ###############################################################################
 
 # --- Proxmox connection ------------------------------------------------------
-# pve_api_url      = "https://10.10.20.21:8006/" # TF_VAR_PVE_API_URL
+# pve_api_url      = "https://10.10.20.20:8006/" # TF_VAR_PVE_API_URL
 # pve_token_id     = "root@pam!terraform" # better: TF_VAR_pve_token_id
 # pve_token_secret = "REPLACE-ME"         # better: TF_VAR_pve_token_secret
 
