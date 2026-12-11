@@ -51,6 +51,15 @@ hubble:
     enabled: true
   ui:
     enabled: true
+    # Served by Traefik (self-signed TLS on websecure). No auth: LAN only.
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/router.tls: "true"
+      hosts:
+        - hubble.${domain}
 
 operator:
   replicas: 1

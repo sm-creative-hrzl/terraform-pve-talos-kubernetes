@@ -20,3 +20,4 @@ node-inventory.hosts
 .idea/
 .vscode/
 *.swp
+cluster-template.yaml

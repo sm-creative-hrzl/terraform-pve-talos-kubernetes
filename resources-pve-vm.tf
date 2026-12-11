@@ -7,17 +7,21 @@
 ###############################################################################
 
 module "control_plane" {
-  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v1.0.0"
+  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v2.1.1"
   for_each = local.control_plane_nodes
 
-  pve_node    = var.pve_node
-  name        = each.value.name
-  vmid        = each.value.vmid
-  description = "Talos ${each.value.role} node — managed by Terraform"
-  tags        = concat(var.common_tags, ["controlplane"])
+  pve_node      = var.pve_node
+  vm_type       = "talos"
+  workload_name = each.value.name
+  vmid          = each.value.vmid
+  description   = "Talos ${each.value.role} node — managed by Terraform"
+  tags          = concat(var.common_tags, ["controlplane"])
+
+  # Pinned SMBIOS UUID == Omni machine ID (see resources-omni.tf).
+  smbios_uuid = random_uuid.machine[each.key].result
 
   iso_datastore_id = var.iso_datastore_id
-  talos_version    = var.talos_version
+  iso_file_name    = "talos-${var.talos_version}-nocloud-amd64.iso"
 
   cpu       = each.value.cpu
   memory    = each.value.memory
@@ -25,7 +29,6 @@ module "control_plane" {
 
   datastore_id           = var.vm_datastore_id
   cloudinit_datastore_id = var.cloudinit_datastore_id
-  disk_interface         = var.disk_interface
 
   network_bridge = var.network_bridge
   vlan_id        = var.vlan_id
@@ -36,17 +39,21 @@ module "control_plane" {
 }
 
 module "worker" {
-  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v1.0.0"
+  source   = "github.com/sm-creative-hrzl/pve-vm-module//pve-vm?ref=v2.1.1"
   for_each = local.worker_nodes
 
-  pve_node    = var.pve_node
-  name        = each.value.name
-  vmid        = each.value.vmid
-  description = "Talos ${each.value.role} node — managed by Terraform"
-  tags        = concat(var.common_tags, ["worker"])
+  pve_node      = var.pve_node
+  vm_type       = "talos"
+  workload_name = each.value.name
+  vmid          = each.value.vmid
+  description   = "Talos ${each.value.role} node — managed by Terraform"
+  tags          = concat(var.common_tags, ["worker"])
+
+  # Pinned SMBIOS UUID == Omni machine ID (see resources-omni.tf).
+  smbios_uuid = random_uuid.machine[each.key].result
 
   iso_datastore_id = var.iso_datastore_id
-  talos_version    = var.talos_version
+  iso_file_name    = "talos-${var.talos_version}-nocloud-amd64.iso"
 
   cpu       = each.value.cpu
   memory    = each.value.memory
@@ -54,7 +61,6 @@ module "worker" {
 
   datastore_id           = var.vm_datastore_id
   cloudinit_datastore_id = var.cloudinit_datastore_id
-  disk_interface         = var.disk_interface
 
   network_bridge = var.network_bridge
   vlan_id        = var.vlan_id

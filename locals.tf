@@ -43,6 +43,7 @@ locals {
   worker_ips        = [for n in local.worker_nodes : n.ip_address]
   all_node_ips      = concat(local.control_plane_ips, local.worker_ips)
 
-  # https endpoint Talos / kubeconfig use.
-  talos_cluster_endpoint = "https://${var.cluster_endpoint}:6443"
+  # Traefik is pinned to the first MetalLB address so the nip.io default is stable.
+  traefik_ip     = var.metallb_pool_start
+  ingress_domain = coalesce(var.ingress_domain, "${local.traefik_ip}.nip.io")
 }

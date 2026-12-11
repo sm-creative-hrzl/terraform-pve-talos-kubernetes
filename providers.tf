@@ -40,12 +40,6 @@ terraform {
       version = "~> 0.100"
     }
 
-    # Talos Linux lifecycle: secrets, machine configs, bootstrap, kubeconfig.
-    talos = {
-      source  = "siderolabs/talos"
-      version = "~> 0.11"
-    }
-
     # Helm is used to install the in-cluster add-ons (Cilium, MetalLB, etc.).
     # v3 changed the kubernetes {} block to a kubernetes = {} attribute.
     helm = {
@@ -70,9 +64,9 @@ terraform {
       version = "~> 2.9"
     }
 
-    tls = {
-      source  = "hashicorp/tls"
-      version = "~> 4.3"
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
     }
   }
 }
@@ -90,32 +84,27 @@ provider "proxmox" {
   }
 }
 
-provider "talos" {}
-
 provider "local" {}
 
-provider "tls" {}
+provider "random" {}
 
 provider "kubernetes" {
-  host                   = module.talos_cluster.kube_host
-  client_certificate     = base64decode(module.talos_cluster.kube_client_certificate)
-  client_key             = base64decode(module.talos_cluster.kube_client_key)
-  cluster_ca_certificate = base64decode(module.talos_cluster.kube_ca_certificate)
+  host                   = local.kube.host
+  token                  = local.kube.token
+  cluster_ca_certificate = local.kube.ca
 }
 
 provider "helm" {
   kubernetes = {
-    host                   = module.talos_cluster.kube_host
-    client_certificate     = base64decode(module.talos_cluster.kube_client_certificate)
-    client_key             = base64decode(module.talos_cluster.kube_client_key)
-    cluster_ca_certificate = base64decode(module.talos_cluster.kube_ca_certificate)
+    host                   = local.kube.host
+    token                  = local.kube.token
+    cluster_ca_certificate = local.kube.ca
   }
 }
 
 provider "kubectl" {
-  host                   = module.talos_cluster.kube_host
-  client_certificate     = base64decode(module.talos_cluster.kube_client_certificate)
-  client_key             = base64decode(module.talos_cluster.kube_client_key)
-  cluster_ca_certificate = base64decode(module.talos_cluster.kube_ca_certificate)
+  host                   = local.kube.host
+  token                  = local.kube.token
+  cluster_ca_certificate = local.kube.ca
   load_config_file       = false
 }
