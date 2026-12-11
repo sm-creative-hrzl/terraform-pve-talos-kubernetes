@@ -48,8 +48,8 @@ metallb_pool_end   = "10.10.20.220"
 ###############################################################################
 # vm_datastore_id    = "local-lvm"
 # install_disk       = "/dev/sda"
-# talos_version      = "v1.9.2"
-# kubernetes_version = "v1.32.0"
+# talos_version      = "v1.14.7"
+# kubernetes_version = "v1.36.8"
 # worker_cpu         = 4
 # worker_memory      = 16384
 # worker_disk_size   = 100
@@ -59,4 +59,4 @@ metallb_pool_end   = "10.10.20.220"
 # enable_metallb      = true
 # enable_traefik      = true
 # enable_cert_manager = true
-# traefik_version     = "33.2.1"
+# traefik_version     = "43.2.0"

@@ -33,25 +33,25 @@ variable "enable_cert_manager" {
 variable "cilium_version" {
   description = "Cilium Helm chart version."
   type        = string
-  default     = "1.16.5"
+  default     = "1.20.5"
 }
 
 variable "metallb_version" {
   description = "MetalLB Helm chart version."
   type        = string
-  default     = "0.14.9"
+  default     = "0.16.2"
 }
 
 variable "traefik_version" {
   description = "Traefik Helm chart version."
   type        = string
-  default     = "33.2.1"
+  default     = "43.2.0"
 }
 
 variable "cert_manager_version" {
   description = "cert-manager Helm chart version."
   type        = string
-  default     = "v1.16.2"
+  default     = "v1.21.3"
 }
 
 # --- MetalLB address pool ----------------------------------------------------

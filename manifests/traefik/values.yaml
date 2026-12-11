@@ -6,8 +6,8 @@ deployment:
 
 # Expose Traefik through MetalLB.
 service:
-  type: LoadBalancer
   spec:
+    type: LoadBalancer
     externalTrafficPolicy: Local
 
 # Register Traefik as the default IngressClass so plain Ingress objects work,
@@ -23,15 +23,19 @@ ports:
     expose:
       default: true
     exposedPort: 80
-    redirectTo:
-      port: websecure
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
   websecure:
     port: 8443
     expose:
       default: true
     exposedPort: 443
-    tls:
-      enabled: true
+    http:
+      tls:
+        enabled: true
 
 # Spread replicas across nodes.
 topologySpreadConstraints:
@@ -55,10 +59,6 @@ providers:
     enabled: true
     publishedService:
       enabled: true
-
-metrics:
-  prometheus:
-    enabled: true
 
 resources:
   requests:

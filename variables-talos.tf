@@ -5,13 +5,13 @@
 variable "talos_version" {
   description = "Talos Linux version (machine image / config schema)."
   type        = string
-  default     = "v1.9.2"
+  default     = "v1.14.7"
 }
 
 variable "kubernetes_version" {
   description = "Kubernetes version Talos installs."
   type        = string
-  default     = "v1.32.0"
+  default     = "v1.36.8"
 }
 
 variable "install_disk" {

@@ -43,7 +43,7 @@ terraform {
     # Talos Linux lifecycle: secrets, machine configs, bootstrap, kubeconfig.
     talos = {
       source  = "siderolabs/talos"
-      version = "~> 0.11"
+      version = "~> 0.12"
     }
 
     # Helm is used to install the in-cluster add-ons (Cilium, MetalLB, etc.).
