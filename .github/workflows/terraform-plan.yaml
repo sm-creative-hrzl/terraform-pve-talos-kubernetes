@@ -85,7 +85,8 @@ jobs:
                   if [[ -f "${VAR_FILE}" ]]; then
                     EXTRA_ARGS="-var-file=${VAR_FILE}"
                   fi
-                  terraform plan -input=false -out=tfplan ${EXTRA_ARGS}
+                  # -refresh=false: no kubeconfig on a fresh runner, so refreshing in-cluster add-ons would hit localhost.
+                  terraform plan -input=false -refresh=false -out=tfplan ${EXTRA_ARGS}
               continue-on-error: false
 
             - name: Upload plan artifact
