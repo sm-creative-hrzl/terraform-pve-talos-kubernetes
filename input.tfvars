@@ -54,6 +54,11 @@ metallb_pool_end   = "10.10.20.220"
 # worker_memory      = 16384
 # worker_disk_size   = 100
 
+# --- Ingress hostnames -------------------------------------------------------
+# argocd.<domain>, hubble.<domain>, traefik.<domain>. Covered by the *.apps.smcreative.ch
+# wildcard cert in k8s-management (argocd/wildcard-cert.yaml). Needs a Cloudflare record: *.apps -> 10.10.20.200.
+ingress_domain = "apps.smcreative.ch"
+
 # --- Add-on toggles / versions ----------------------------------------------
 # enable_cilium       = true
 # enable_metallb      = true
